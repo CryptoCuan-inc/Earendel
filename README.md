@@ -4,7 +4,7 @@
 
 # Earendel
 
-Windows desktop trading terminal for Binance **Spot**, **USDT-M Futures** (incl. **TradFi perpetuals**) and **Stocks (EQUITY)** — live WebSocket market data, a technical-analysis strategy engine with ATR-driven auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
+Windows desktop trading terminal for Binance **Spot**, **USDT-M Futures** (incl. **TradFi perpetuals**) and **Stocks (EQUITY)** — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
 
 > ⚠️ **Live trading tool** — it can place real orders. Evaluate it with the built-in **demo (testnet) mode** first.
 
@@ -29,7 +29,6 @@ Upgrades replace the old version automatically. The installer is currently **uns
 ## Features
 
 - Live candlestick charts with draggable Stop-Loss / Take-Profit / trigger lines, plus a quad-chart grid mode
-- Strategy engine: Fibonacci analysis, ATR-based auto levels, automatic SL/TP management, local limit-order triggers, price alarms
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing
 - All data stays local (SQLite + JSON state files); nothing leaves your machine except to the Binance API
 
