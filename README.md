@@ -42,7 +42,7 @@ Upgrades replace the old version automatically. The installer is currently **uns
 - Tactile terminal interaction - use Numpad to access most features for fast trading experience.
 - Key layout for trades and interactivity logically assigned for easy access.
 - Stealth orders only visible to you, not shared on exchange LO/SL/TP/ALARM. You are fully in control.
-- No data harvesting from the exchanges for liquidity grabs (They dont know where your stop losses or limited orders are ).
+- No data harvesting by the exchanges for liquidity grabs (They dont know where your stop losses or limited orders are ).
 - Ctrl & Numpad +/- , increases and decreases terminal text sizing. 
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing.
 - Position management - no matter where you are on the charts (SYMBOL or MARKET) your positions and triggers are actively managed for all markets.
