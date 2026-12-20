@@ -3,6 +3,13 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.14] - 2026-12-21
+
+- CryptoCuan footer watermark in the terminal panel: the company logo +
+  "CryptoCuan Inc" float over the bottom-right corner at full opacity -
+  takes no layout space, the terminal scrolls under it. Clicking it opens
+  https://cryptocuan.com in the system browser.
+
 ## [0.1.13] - 2026-12-21
 
 - Hotfix: symbol-change popup restored (0.1.12 regression) - typing a
