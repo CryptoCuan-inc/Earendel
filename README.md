@@ -1,7 +1,7 @@
 # Earendel - trading terminal
 
 <p>
-  <img src="assets/trading_terminal_3.jpg" alt="CryptoCuan - Earendel trading terminal 1" width="640">
+  <img src="assets/trading_terminal_3.jpg" alt="CryptoCuan - Earendel trading terminal 1" width="800">
 </p>
 
 Windows desktop trading terminal for Binance **Spot**, **USDT-M Futures** (incl. **TradFi perpetuals**) and **Stocks (EQUITY)** — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
@@ -28,7 +28,7 @@ Upgrades replace the old version automatically. The installer is currently **uns
 
 
 <p>
-  <img src="assets/trading_terminal_4.jpg" alt="CryptoCuan - Earendel trading terminal 2" width="640">
+  <img src="assets/trading_terminal_4.jpg" alt="CryptoCuan - Earendel trading terminal 2" width="800">
 </p>
 
 
