@@ -3,6 +3,16 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.12] - 2026-12-21
+
+- Licence activation paste fixed: Ctrl+V in the licence/API popup fields no
+  longer opens the symbol search dialog (the chart library's type-to-search
+  stole keys aimed at text fields).
+- Right-click "Paste" menu on every popup text field - the WebView2 backend
+  disables the native context menu in release builds.
+- Clipboard icon buttons inside the licence-activation and API key/secret
+  fields - one click to paste.
+
 ## [0.1.11] - 2026-12-20
 
 - Update notices are now visible: the announcement is rendered inside the
