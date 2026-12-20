@@ -3,6 +3,14 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.13] - 2026-12-21
+
+- Hotfix: symbol-change popup restored (0.1.12 regression) - typing a
+  symbol and pressing Enter switches the chart again, Escape closes the
+  search box. The 0.1.12 popup-paste keyboard guard was too broad and
+  swallowed the search box's own commit keys; Ctrl+V / right-click Paste
+  / clipboard-icon pasting in the licence and API fields still works.
+
 ## [0.1.12] - 2026-12-21
 
 - Licence activation paste fixed: Ctrl+V in the licence/API popup fields no
