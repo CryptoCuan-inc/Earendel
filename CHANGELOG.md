@@ -3,6 +3,29 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.15] - 2026-12-22
+
+- New built-in indicators in the INDICATORS menu: Bollinger Bands, SMA,
+  EMA, MACD, RSI and StochRSI - drawn in stacked panes under the
+  candles, coloured with the candle palette (blue up / orange down),
+  with reference levels and live legend values.
+- Per-indicator settings: the cog button opens a parameter popup
+  (periods, lengths, signal widths); SMA and EMA support MULTIPLE
+  periods with removable rows.
+- Indicator picks, their parameters and the volume toggle are now
+  remembered across app restarts AND quad view switches / maximize.
+- Volume pane: drag its top edge to resize; the band is remembered.
+- Price-scale right-click menu: invert-chart toggle.
+- Fix: timeframe switches (notably 3d/1w on volatile symbols like ZEC)
+  kept a stale viewport instead of anchoring to the right edge.
+- Fix: the terminal hung forever after exit - the app now closes down
+  cleanly every time.
+- Fix: long-period moving averages (e.g. EMA-200) showed a skewed last
+  value in trends, and indicator legends froze on passive quad panes -
+  all legends now update live on every pane.
+- Fix: price-axis ticks no longer bleed into indicator/volume panes;
+  chart drawing and drag interactions hardened against stray JS errors.
+
 ## [0.1.14] - 2026-12-21
 
 - CryptoCuan footer watermark in the terminal panel: the company logo +
