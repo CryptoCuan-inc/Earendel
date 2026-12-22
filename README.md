@@ -28,7 +28,7 @@ Upgrades replace the old version automatically. The installer is currently **uns
 
 
 <p>
-  <img src="assets/trading_terminal_4.jpg" alt="CryptoCuan - Earendel trading terminal 2" width="900">
+  <img src="assets/trading_terminal_5.jpg" alt="CryptoCuan - Earendel trading terminal 2" width="900">
 </p>
 
 
@@ -38,10 +38,11 @@ Upgrades replace the old version automatically. The installer is currently **uns
 - Visual indicator (green dot) for active panel and associated symbol. (Terminal changes based on actively selected Quad)
 - "Liquid" smooth scrolling charts.
 - Live candlestick charts with draggable Stop-Loss / Take-Profit / trigger lines, plus a quad-chart grid mode.
-
+- A comprehensive list of customizable indicators.
 - Tactile terminal interaction - use Numpad to access most features for fast trading experience.
 - Key layout for trades and interactivity logically assigned for easy access.
 - Stealth orders only visible to you, not shared on exchange LO/SL/TP/ALARM. You are fully in control.
+  WARNING: Stealth orders are not placed on the exchange and depends wholly on your system being fully connected to that exchange for order execution! 
 - No data harvesting by the exchanges for liquidity grabs (They dont know where your stop losses or limited orders are ).
 - Ctrl & Numpad +/- , increases and decreases terminal text sizing. 
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing.
