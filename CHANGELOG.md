@@ -3,6 +3,22 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.16] - 2026-12-22
+
+- Timeframe buttons no longer wrap to a second row: on narrow windows
+  (or quad panes) 12h / 1d / 3d / 1w fold into a ▾ dropdown right
+  after 4h. Picking from the dropdown switches the timeframe exactly
+  like a direct click, and the ▾ label shows which overflow timeframe
+  is active.
+- Terminal font size is remembered across app restarts - set it once,
+  it stays.
+- The EXCHANGE (API) and LICENSE popups now sit on the top layer: the
+  indicator-params popup can no longer poke through them.
+- Indicator parameters roll up: a ▴/▾ chevron on the settings popup
+  header folds it to its title bar, and a stationary toggle under the
+  chart legend (clear of the drawing tools) hides / restores the
+  indicator rows without the legend ever jumping around.
+
 ## [0.1.15] - 2026-12-22
 
 - New built-in indicators in the INDICATORS menu: Bollinger Bands, SMA,
