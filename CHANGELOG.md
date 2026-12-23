@@ -3,6 +3,35 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.1.17] - 2026-12-23
+
+- Trading is fully concurrent now: hotkey trades (33/22 families) on any
+  quad, background `lo` trigger entries and SL/TP closes all run in
+  parallel as background tasks - the menu stays responsive and one
+  symbol's chase never freezes another symbol's fire or the terminal.
+- Multiple `lo` triggers activate at the same time - on the same symbol
+  or across symbols - instead of queueing behind each other's chases.
+- SL/TP closes can NEVER be delayed by a pending entry order: in volatile
+  or trending markets an entry limit may chase for seconds or minutes,
+  and a position's stop/target now fires on time regardless.
+- Auto SL/TP levels are computed from the FIRED symbol's own ATR:
+  firing on a passive symbol (or mid symbol-switch) can no longer arm
+  levels off whatever chart happens to be displayed.
+- Background trades no longer scribble over the terminal - fills, chase
+  progress and results stay out of your face (mid-`lo`-dialog included).
+  Every outcome is written to `tmp/activity.log` instead: presses,
+  exchange rejections, fills, bucket bookkeeping and armed levels.
+- TRANSACTIONS view (menu 8) is paged with a stationary header: a chase
+  of ~60 partial fills can no longer bury recent closes - page with
+  enter/n and p, jump to the end (q quits), and the newest transactions
+  always show, even if they stream in while you're paging.
+- A trade that outlives a symbol switch (you jump away mid-chase) is
+  booked into the FIRED symbol's bucket with its own levels, so jumping
+  back restores the position whole.
+- Fix: hotkey trades on symbols with tight leverage/position limits now
+  report the exchange's rejection reason in the log instead of failing
+  silently.
+
 ## [0.1.16] - 2026-12-22
 
 - Timeframe buttons no longer wrap to a second row: on narrow windows
