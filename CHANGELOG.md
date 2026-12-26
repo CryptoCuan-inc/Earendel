@@ -3,6 +3,91 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- **Watermark stacking**: the 0.2.1 DOM-overlay watermark painted IN FRONT of
+  everything (candles, topbar) on both platforms - the overlay div sat above
+  the chart canvases with an opaque background (the blanket
+  `div{background:#0d1218!important}` rule). The chart canvas background is
+  now transparent and the overlay drops to z-index 0 with a forced
+  transparent background: the text renders in the background layer, behind
+  the grid and candles, on top of the shared app background.
+
+## [0.2.1] - 2026-12-25
+
+### Fixed
+
+- **Chart watermark on Linux**: the lwc canvas watermark plugin renders on
+  Windows but silently drops out under QtWebEngine-on-Linux (missing on
+  Fedora and Ubuntu builds, present on Windows with identical assets). The
+  watermark is now a DOM overlay (`Bridge.setWatermark`, `.wm-overlay`) -
+  plain text, renders identically on every platform. The mirror chart's
+  creation-time canvas watermark was replaced by the same mechanism.
+
+### Changed
+
+- **Indicator rollup remembers its state**: collapsing the indicator/
+  parameter rows (^/v arrow) in a chart now persists across single<->quad
+  view switches (keyed by panel tag in localStorage) instead of reopening
+  when you come back to quad view.
+
+## [0.2.0] - 2026-12-25
+
+The ccxt migration (PLAN.md steps 1-6): the exchange engine under the
+trading terminal is now ccxt / ccxt.pro. Same terminal, same features,
+new engine — and the foundation for multi-exchange support.
+
+### Changed
+
+- **Exchange engine: python-binance → ccxt / ccxt.pro.** Every REST
+  verb, market-data feed and private user stream rides ccxt's exchange
+  abstraction. python-binance is fully removed (Pipfile, every import,
+  the packaged venv); `import binance` no longer resolves.
+- **Trading verbs** route through an `orders.py` shim that keeps the
+  python-binance names/kwargs over ccxt's implicit native API methods —
+  endpoints, params and raw responses are unchanged, so every handler
+  arm and response parse kept working untouched.
+- **Private streams** are ccxt.pro `watch_orders` + `watch_balance`
+  watchers (self-healing listenKey). The event-driven `exl_orders`
+  mirror, all SQLite schemas and the DF accumulators are unchanged —
+  every event carries the raw native payload.
+- **Demo mode** is Binance Demo Trading (demo-api / demo-fapi /
+  demo-stream hosts) — the exact semantics python-binance's `demo=True`
+  had, NOT the legacy testnet hosts.
+- **Errors:** `MigrationAPIException` is standalone and reproduces the
+  python-binance exception contract itself (`APIError(code=...): ...`
+  string shape, `.code`, `.message`) — the ~45 handler arms and the
+  string checks (`"Order does not exist" in str(e)` and friends) keep
+  matching.
+- **Startup:** the ccxt warm-up (`exchange_core.warm`) is now the ONE
+  startup connection — bounded, retried, loud (the python-binance
+  AsyncClient lifecycle, including its bounded connect block, is gone).
+
+### Added
+
+- **`exchange_core.py` venue registry** — the multi-exchange
+  foundation: adding BYBIT / OKX / VALR etc. is a one-entry addition
+  (sandbox/demo modes, symbol converters, per-venue notes);
+  `static.EXCHANGE` selects the active venue. Full multi-exchange
+  wiring (unified DB schema, capability gating, venue loop) is phase 2.
+- **`feeds.py`** — public market-data adapters: REST verbs on ccxt
+  implicit native methods, the raw combined all-market ticker streams,
+  and the multiplexed kline feed (ccxt.pro watch_ohlcv + the raw
+  TRADFI-contract fallback), re-emitting the exact envelopes the
+  strategy receiver already consumes.
+- **`sign_tradfi_perps_agreement.py`** now rides ccxt (ad-hoc signed
+  POST — ccxt has no implicit method for `fapi/v1/stock/contract`);
+  the `--demo` / `--testnet` / `--recv-window` CLI is unchanged.
+
+### Build
+
+- First frozen build carrying ccxt: the Nuitka build bundles the whole
+  ccxt package (`--include-package=ccxt`) — ccxt is pure-python, but
+  its exchange classes and aiohttp backend resolve lazily at runtime,
+  so static analysis cannot be trusted to find them all.
+
 ## [0.1.17] - 2026-12-23
 
 - Trading is fully concurrent now: hotkey trades (33/22 families) on any
