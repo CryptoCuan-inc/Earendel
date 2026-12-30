@@ -4,9 +4,9 @@
   <img src="assets/trading_terminal_3.jpg" alt="CryptoCuan - Earendel trading terminal 1" width="900">
 </p>
 
-Windows desktop trading terminal for Binance **Spot**, **USDT-M Futures** (incl. **TradFi perpetuals**) and **Stocks (EQUITY)** — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
+Windows desktop trading terminal for **Binance**, **Bybit** and **OKX** — Spot and USDT-M Futures (Binance also TradFi perpetuals and Stocks) — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
 
-> ⚠️ **Live trading tool** — it can place real orders. Evaluate it with the built-in **demo (testnet) mode** first.
+> ⚠️ **Live trading tool** — it can place real orders. Evaluate it first with the built-in **demo (testnet) mode** on all three exchanges.
 
 ## ⬇ Download
 
@@ -22,7 +22,7 @@ Windows desktop trading terminal for Binance **Spot**, **USDT-M Futures** (incl.
 
 1. Download the `.msi` above and double-click it.
 2. Accept the license, pick an install directory (default: `%LOCALAPPDATA%\Programs\Earendel`).
-3. Launch **Earendel** — the first-run dialog collects your Binance API keys (testnet or live) and stores them encrypted, bound to your Windows user.
+3. Launch **Earendel** — the first-run dialog collects your exchange choice and API keys (demo or live) and stores them encrypted, bound to your Windows user.
 
 Upgrades replace the old version automatically. The installer is currently **unsigned** (beta): if SmartScreen warns, click **More info → Run anyway**.
 
@@ -34,20 +34,35 @@ Upgrades replace the old version automatically. The installer is currently **uns
 
 ## Features
 
+- Multi-exchange: **Binance, Bybit and OKX** — switch exchanges from the topbar; Spot + USDT-M Futures on all three (TradFi perpetuals and Stocks are Binance).
+- Demo (testnet) mode on every exchange — practise with zero risk before going live.
 - Single screen or Quad panel layout.
 - Visual indicator (green dot) for active panel and associated symbol. (Terminal changes based on actively selected Quad)
 - "Liquid" smooth scrolling charts.
-- Live candlestick charts with draggable Stop-Loss / Take-Profit / trigger lines, plus a quad-chart grid mode.
+- Live candlestick charts with draggable Stop-Loss / Take-Profit / trigger lines, plus a quad-chart grid mode. Dragged levels stick where you put them — they never snap back.
+- Instant chart levels: entry, SL and TP lines land within ~1s of a fill on every exchange, and chase lines track the live order price.
 - A comprehensive list of customizable indicators.
 - Tactile terminal interaction - use Numpad to access most features for fast trading experience.
 - Key layout for trades and interactivity logically assigned for easy access.
+- Quick-order hotkeys: single-keystroke BUY/SELL LIMIT and MARKET orders.
 - Stealth orders only visible to you, not shared on exchange LO/SL/TP/ALARM. You are fully in control.
   WARNING: Stealth orders are not placed on the exchange and depends wholly on your system being fully connected to that exchange for order execution! 
 - No data harvesting by the exchanges for liquidity grabs (They don't know where your stop losses or limit orders are).
+- Order-size guardrails: min-trade / min-order / max-order limits for your symbol and leverage are shown before you trade, and out-of-bounds quantities are rejected with a reason.
+- Realized PnL per fill in the futures trade log — on every exchange.
 - Ctrl & Numpad +/- , increases and decreases terminal text sizing. 
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing.
 - Position management - no matter where you are on the charts (SYMBOL or MARKET) your positions and triggers are actively managed for all markets.
-- All data stays local (SQLite + JSON state files); nothing leaves your machine except to the Binance API
+- Built-in update check — running installs are told when a new version is out.
+- All data stays local (SQLite + JSON state files); nothing leaves your machine except API calls to the exchanges you connect.
+
+## Licensing & trial
+
+The app runs on a **14-day trial** that starts automatically on first launch — no account or key file needed to evaluate it. License status is always visible (menu chrome + topbar), and command `lic` shows the full status and your machine id.
+
+To activate a license, run `lic` and paste your key (or point it at a `license.key` file). Keys are signed and bound to your machine — send us the machine id shown by `lic` and we'll issue a key for it.
+
+Exit protection is never blocked: SL/TP auto-triggers keep firing in every license state, so a running position is never stranded by the licensing system itself.
 
 ## Links
 
