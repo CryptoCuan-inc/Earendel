@@ -3,6 +3,205 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.3] - 2026-12-30
+
+Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
+confirmed by the owner 2026-12-30).
+
+### Added
+
+- **Venue switch (release gate)**: per-exchange enable/disable, so a build
+  can ship a venue's full code (registry entry, adapter, creds plumbing)
+  while exposing NOTHING of it. Three layers, winner first:
+  `settings.json` `VENUES_ENABLED` (`{"bybit": false, ...}`) is the
+  per-install runtime override that flips any venue WITHOUT a rebuild;
+  `VENUE_SWITCH` at the top of `exchange_core.py` is the per-release
+  config - the `master` flag is the one-flag "binance-only build" (expose
+  only `keep`, the selective dict ignored while it's on) and the
+  selective `venues` dict (`{'okx': False, ...}`) hides individual venues
+  without hunting through the registry; `VenueSpec.enabled` remains the
+  built-in default (the registry's "built + E2E-verified" state). Only
+  known venues + real booleans count at every layer - a mangled config
+  can't invent an exchange, and an empty/typo'd `keep` fails loud at boot
+  instead of half-starting. `venue_enabled()` is the single gate every
+  surface reads: no ccxt instance (`build_exchange` refuses), no topbar
+  dropdown entry, no venue switch, no key save/restart into it -
+  including crafted payloads. New boot gate `app._boot_venue_switch()`:
+  a stale `VENUE` pointing at a switched-off exchange (the release case -
+  users still had it active) falls back to the first enabled venue,
+  persisted + logged loudly, BEFORE credential resolution; every venue
+  switched off is a loud fatal (desktop alert, exit 1) instead of a
+  half-start. `tests/test_venue_flags.py` pins the gate, all three
+  layers + their precedence, the override persistence and every
+  boot-repair path.
+- **QUICK order keys**: mainframe-style composite keys collapse the
+  `5 -> side -> type` NEW ORDER submenu walk into a single keystroke -
+  `511` BUY LIMIT, `512` BUY MARKET, `521` SELL LIMIT, `522` SELL MARKET.
+  The order itself goes through the same `trade.trade` path as the submenu
+  walk, so the license and account-floor gates apply unchanged. The keys
+  are deliberately unadvertised in the menu (like `9`/`0`).
+- **Licensing phase 4 (polish + docs)**: README gets a "Licensing &
+  trial" section (trial, expiry timeline, REDUCED cleanup, activation,
+  record locations, author-side issuance tooling). Two new test suites
+  close out the plan's test items: `tests/test_license_e2e.py` (the
+  real `gen_keys` -> `issue_license` -> activate pipeline on a clean
+  profile -> FULL, the FULL_WARN -> REDUCED -> LOCKED timeline, and
+  renewal from LOCKED) and `tests/test_license_longsession.py` (the
+  hourly re-check service fires `license_transition` LIVE on every
+  boundary crossing and survives an internal licensing error).
+
+### Fixed
+
+- **Grey chase lines froze at the fire price on okx/bybit** (user report
+  2026-12-30, bybit: "chase lo lines dont move on chart ... lo moved to
+  BBO on exchange - NOT visible on chart"). The order-side chase worked
+  (the amend carried an explicit BBO price), but the CHART mirror never
+  saw the new price: okx/bybit amend acks carry no price (bybit's is
+  `{orderId, orderLinkId}` - live-verified), the WS amend event is a
+  price-only change the stream dedupe swallowed, and the 10s REST refresh
+  was the only corrector. The chase loop now STAMPS the price it sent into
+  the mirror after every accepted amend (the venue set it exactly), so the
+  line tracks the BBO every chase cycle like binance's; the same stamp
+  covers the CLOSE-chase requeue, the bybit WS dedupe now keys on
+  (status, cumExecQty, price) so genuine amend events reach the mirror,
+  and the fire-path note gets the order's price/qty stamped (okx/bybit
+  create acks carry neither - the line now lands within one updater cycle
+  even with a silent stream). Two bybit-specific bugs fixed alongside:
+  UUID orderIds crashed `int()` in `chase()` (-> the fill never removed
+  the line, and the order-id-first mirror read silently degraded to the
+  symbol mask on EVERY venue) and the race-recovery re-query was dead on
+  bybit for the same reason.
+- **ENTRY line appeared 10-20s after a fill on okx/bybit** (user report
+  2026-12-30, bybit: fill lands, the position entry line shows up only
+  after 10-20 seconds). Root cause, verified in `db_bybit.db`: the
+  okx/bybit user streams never feed the futures position mirror (PLAN-
+  MULTIVENUE decision #4) - every mirror row of the session carried
+  `event_reason='REST_SYNC'` from `position_sync`'s 30s heal - and the
+  post-fill bookkeeping polled exactly that stale mirror
+  (`refresh_entry_after_fill` / `_bg_post_fire_read`), while the
+  order-response preference path is gated to hedge mode AND bybit's
+  amend ack carries no fill. The post-fire reads now go straight to the
+  exchange (`tasks.rest_position` - the same source `position_sync`
+  uses) and heal the mirror on the way, so the chart, the SL/TP engine
+  and the bucket reconcile all see the fresh position within ~1s of the
+  fill; the next `position_sync` cycle finds agreement and writes
+  nothing. Binance keeps the stream-fed mirror path byte-identical.
+  `tests/test_entry_instant.py` (18 tests) pins the reader's side
+  semantics, the heal (stale/agreeing/flat-retirement), both call-site
+  routings and the binance no-change guarantee.
+- **SL line missing on LO fires (one-way accounts)** (user report
+  2026-12-30, bybit: BTC/ETH LOs drew entry + chase + TP1/TP2 but NO
+  SL). The `set_solo_levels` auto-SL branch read the side's RAW
+  `entry` - blank at fire time: the hotkey path books its entry only
+  after the fill (`refresh_entry_after_fill` writes `solo_price`/
+  `TOTALPOS`; `load_side` writes the side entry at the END of the same
+  call), so `stop_level(None)` returned None while TP1/TP2 (live-price
+  based) survived - and the reconcile adopt never healed it (the side
+  is already `active` by adoption, so its `newly_open` level fill
+  skips). The auto branch now uses the same `entry_ref` chain the
+  override branch falls back to (account entry -> side entry -> live
+  price): a resting LO gets its ATR default off the fire-time price.
+  The binance hedge path (which writes the entry before the call) is
+  unchanged. `tests/test_solo_levels_sl.py` (5 tests) pins the new
+  default, the entry/solo_price anchors and that an existing SL is
+  never overwritten.
+- **Market-order ENTRY line 30s-1min after the fill (one-way accounts)**
+  (user report 2026-12-30, bybit: DOGE/CC market orders). A one-way
+  market fire is NOT booked off the order response - `_book_manual_order`
+  defers one-way netting to the reconcile (a reduceOnly close is
+  indistinguishable in the response, and bybit's ack carries no fill
+  data at all) - so the booking path IS the `sequence()` reconcile
+  adopt, and it read the position MIRROR, which on stream-less venues
+  heals only on `position_sync`'s 30s cycle. The adopt now reads the
+  exchange position directly each cycle on okx/bybit
+  (`_read_positions_rest`, symbol-filtered - the same source the
+  close-path REST probe uses; a failed read still skips and never
+  retires a live side), so the side adopts (and its default levels
+  attach) within ~1s of the fill. Binance keeps the stream-fed mirror
+  path byte-identical. 3 new tests in `tests/test_entry_instant.py`
+  (REST adoption + levels + persist, binance mirror unchanged,
+  read-failure skip).
+- **Menu 8's pnl column never showed on OKX either** (user report
+  2026-12-30): OKX has no per-fill WS - its fill events are synthesised
+  from the orders channel (accFillSz deltas) and carry no realized pnl.
+  But the REST fills feed DOES: live-verified 2026-12-30
+  (`tmp/probe_okx_pnl.py`), `/trade/fills` carries `fillPnl` per fill.
+  The okx adapter now answers a new `fill_pnl_for` hook (BaseAdapter
+  default None): one cached fills fetch per orderId, the event's fill
+  delta matched against the rows' `fillSz` (first unconsumed), a miss
+  refetches once and then gives up - blank, never a wrong number. The
+  orders loop attaches it to the event as `rp` before the sinks, so
+  `static.FUTURES_TRADES` -> `realized_profit` carries it into menu 8.
+  SPOT rows stay blank (binance's spot rows are too). Pinned by 8 tests
+  (`tests/test_venue_okx.py` OkxFillPnlTests +
+  `tests/test_venue_user_data.py` FillPnlEnrichWiringTests).
+- **Order-size banner blank on OKX (511/512/521/522)** (user report
+  2026-12-30: `MIN TRADE 0 USDT / MIN ORDER SIZE - / MAX ORDER SIZE -
+  (no filters)`): two unit/shape gaps compounded. (1) OKX publishes NO
+  notional floor - `minSz` is a QUANTITY floor - so `MIN_TOTAL` stayed 0
+  and every derived row collapsed to dashes. (2) Swap `lotSz`/`minSz`/
+  `maxLmtSz` are in CONTRACT units (`ctVal=0.01` BTC, live-verified via
+  `tmp/probe_okx_instruments.py`) while the app contract is base units
+  everywhere - the raw normaliser handed the order flow a 100x-too-coarse
+  qty grid. The okx normaliser now converts the LOT filter contract->base
+  via `ctVal` (SPOT rows untouched), and `trade._print_order_size_limits`
+  takes the LOT_SIZE `minQty`/`maxQty` as a quantity floor/cap: MIN ORDER
+  SIZE = the floor, MIN TRADE = the notional it represents at the live
+  price (`(min sz)`), MAX = the buying power floored to the grid, capped
+  by the symbol max. Binance's notional path is byte-for-byte unchanged
+  (its LOT minQty is usually 0). Pinned in `tests/test_order_size_limits.py`
+  + `tests/test_venue_okx.py`.
+- **Menu 8's pnl column never showed on bybit** (user report 2026-12-30):
+  the futures trade log's realized-profit column reads `realized_profit`,
+  populated from the binance `rp` key - which only the binance stream
+  natively carries. Bybit's `norm_fill_events` synthesised the fill event
+  without it, so every row's pnl was blank. The v5 WS execution stream
+  (the only feed - the REST execution/list does NOT carry it) has `execPnl`
+  ("Profit and Loss for each close position execution", bybit docs; `0` on
+  open fills): it now maps to `rp` on linear fill events. SPOT ticketInfo
+  rows have no PnL field and stay blank (binance's spot rows are blank
+  there too). OKX still cannot show per-fill pnl - its order events carry
+  no realized-profit field (positions channel only). Pinned by 3 tests in
+  `tests/test_venue_user_data.py`.
+- **Dragged SL snapped back to its old price** (user report 2026-12-30:
+  after the fill, moving the newly created SL "moves .. .then returns to
+  the original price it was set at"). The `sequence()` reconcile loop
+  snapshots the sides at the top of its cycle, reads the position (a REST
+  round-trip on stream-less venues), then writes the SNAPSHOT back
+  UNCONDITIONALLY (`_store_side`) every cycle - a drag landing inside
+  that ~1s window (`on_side_line_moved` -> `load_side` writes the side
+  state) was silently reverted and the chart redraw snapped the line
+  back. The store now re-syncs the user-owned fields (SL/TP1/TP2/TPS)
+  from the LIVE side state - adopt keeps owning active/qty/entry/
+  closed_at (the exchange's truth, read this cycle), a mid-cycle write
+  always wins. Repro-pinned both ways in `tests/
+  test_solo_levels_sl.py` (the drag-mid-cycle test fails without the
+  guard: 46748.2 != 48524.6). `[sl-drag]` activity.log lines trace
+  every side-level drag (target, path, price) and every near-miss the
+  guard caught.
+- **Chase-line "does not display at all" on bybit - runtime diagnostics**
+  (user report 2026-12-30): the full fire->mirror->updater chain was
+  reproduced offline on the bybit shapes (create/amend acks, UUID
+  orderIds, REST seed) and draws correctly in every seed scenario, so
+  the failure is runtime-only. One-shot `[chase-line]` diagnostics in
+  `tmp/activity.log` make the next live test self-explanatory: the fire
+  path logs its mirror note (key/price/qty), the stream sink logs every
+  mirror pop with its status (a premature pop shows up as a
+  CANCELED/REJECTED before the fill), and the updater logs one compact
+  heartbeat per REST-seed cycle - `mirror=N seed=M pruned=P drew=D
+  t=Xs` - whenever an order is on the active symbol's book, the seed
+  failed, a prune happened or a cycle ran slow (>5s). A new
+  integration test (`BybitChaseLineSurvivalTests`) pins the two halves
+  of the chain TOGETHER for the first time (fire note -> TTL seed ->
+  draw -> amend price -> fill removal), including the empty-seed prune
+  hazard.
+- **`lic` panel invisible in muted builds**: the license
+  status/activation panel printed through `vprint` (muted by default -
+  frozen builds have no VERBOSE switch), so a REDUCED/LOCKED user saw a
+  blank panel and could not read their machine id to request a key. The
+  recovery path now prints via `static.show` like every other license
+  banner.
+
 ## [0.2.2] - 2026-12-25
 
 ### Fixed
