@@ -73,6 +73,17 @@ the same release by the publish step.
 
 ### Fixed
 
+- **First-run credentials dialog was binance-only**: after installation
+  the exchange selector listed only BINANCE - the dropdown was hardcoded
+  ("provisioned for more exchanges later") while the venue switch had
+  already made binance + bybit + okx shippable, and the tkinter fallback
+  had no selector at all. Both dialogs now offer every ENABLED venue in
+  registry order (fail-safe: binance only if the registry is unreadable),
+  with an OKX-only passphrase field wired end-to-end (validation, the
+  encrypted per-venue store, and the boot session), venue-specific demo
+  hints, and a refuse-to-save guard for switched-off venues. The post-
+  launch topbar popup was already multi-venue - only the first-run
+  surface lagged.
 - **Grey chase lines froze at the fire price on okx/bybit** (user report
   2026-12-30, bybit: "chase lo lines dont move on chart ... lo moved to
   BBO on exchange - NOT visible on chart"). The order-side chase worked
