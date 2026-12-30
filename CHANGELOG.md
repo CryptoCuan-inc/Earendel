@@ -14,6 +14,23 @@ the same release by the publish step.
 
 ### Added
 
+- **License compliance pass (all distributables)**: a generated
+  `THIRD-PARTY-LICENSES.md` (full license texts, de-duplicated, from the
+  build venv's dist-info + hand-audited vendored assets) now ships inside
+  every artifact - MSI, AppImage and .deb (also as
+  `/usr/share/doc/earendel/copyright`) - and every build regenerates it,
+  failing loudly if it is missing. The Linux chart backend switched from
+  GPL-3 PyQt6 to **LGPL-3 PySide6** (Qt's official binding), so the
+  proprietary Linux build is now distributable for free: Qt libraries stay
+  dynamically linked and user-replaceable in the install, `QT_API` is
+  pinned so the binding can never flip, and no app code changed (pywebview
+  resolves the binding through qtpy). TradingView Lightweight Charts:
+  attribution link satisfied by the footer credit, plus the NOTICE text
+  and the Apache-2.0 §4(b) modification notice for the patched
+  `lightweight-charts.js` (axis-clip fix) in the notices file and the JS
+  header. Sound assets: sound3/sound4 attributed (CC BY 4.0, heyheytheree,
+  Freesound); sound1/sound2 confirmed in-house synthesized sine beeps
+  (FFT-verified) - no third-party license.
 - **Venue switch (release gate)**: per-exchange enable/disable, so a build
   can ship a venue's full code (registry entry, adapter, creds plumbing)
   while exposing NOTHING of it. Three layers, winner first:
