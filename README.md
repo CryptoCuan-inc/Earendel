@@ -4,27 +4,52 @@
   <img src="assets/trading_terminal_3.jpg" alt="CryptoCuan - Earendel trading terminal 1" width="900">
 </p>
 
-Windows desktop trading terminal for **Binance**, **Bybit** and **OKX** — Spot and USDT-M Futures (Binance also TradFi perpetuals and Stocks) — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
+Windows and Linux desktop trading terminal for **Binance**, **Bybit** and **OKX** — Spot and USDT-M Futures (Binance also TradFi perpetuals and Stocks) — live WebSocket market data, auto stop-loss / take-profit, and a single-window UI combining a live chart with an in-app terminal.
 
 > ⚠️ **Live trading tool** — it can place real orders. Evaluate it first with the built-in **demo (testnet) mode** on all three exchanges.
 
 ## ⬇ Download
 
-**[Latest version for Windows](https://github.com/CryptoCuan-inc/Earendel/releases/latest)** — `Earendel-<version>.msi`
+**[Latest release](https://github.com/CryptoCuan-inc/Earendel/releases/latest)** — pick your platform:
+
+| Platform | Asset | Install |
+| --- | --- | --- |
+| Windows 10 / 11 (64-bit) | `Earendel-<version>.msi` | Double-click — per-user, no admin rights |
+| Linux x86_64 | `Earendel-<version>-x86_64.AppImage` | Download, make executable, run — no admin rights |
+| Linux x86_64 (Debian/Ubuntu) | `earendel_<version>_amd64.deb` | `sudo apt install ./earendel_<version>_amd64.deb` |
 
 | | |
 | --- | --- |
-| OS | Windows 10 / 11 (64-bit) |
-| Runtime | Edge WebView2 (preinstalled on Windows 10/11) |
-| Install | Per-user — no admin rights required |
+| Runtime (Windows) | Edge WebView2 (preinstalled on Windows 10/11) |
+| Runtime (Linux) | Bundled with the AppImage / .deb — nothing extra to install |
+| Linux baseline | glibc ≥ 2.35 — Ubuntu 22.04+, Fedora 35+, Debian 12+ |
 
 ## Install
+
+### Windows
 
 1. Download the `.msi` above and double-click it.
 2. Accept the license, pick an install directory (default: `%LOCALAPPDATA%\Programs\Earendel`).
 3. Launch **Earendel** — the first-run dialog collects your exchange choice and API keys (demo or live) and stores them encrypted, bound to your Windows user.
 
 Upgrades replace the old version automatically. The installer is currently **unsigned** (beta): if SmartScreen warns, click **More info → Run anyway**.
+
+### Linux
+
+Two flavors, same app:
+
+- **AppImage** (any distro): download it, make it executable and run it —
+  `chmod +x Earendel-<version>-x86_64.AppImage && ./Earendel-<version>-x86_64.AppImage`.
+  On distros that dropped libfuse2 (Ubuntu 24.04+, Fedora 40+) install it
+  first (`sudo apt install libfuse2`) or use the .deb instead.
+- **.deb** (Debian/Ubuntu): `sudo apt install ./earendel_<version>_amd64.deb`
+  — installs to `/opt/Earendel`.
+
+Your data (settings, trade history, credentials) stays on your machine —
+by default in `~/.local/share/Earendel` (a portable AppImage keeps it
+next to the AppImage itself); nothing leaves your machine except API
+calls to the exchanges you connect. The first launch runs the same
+exchange + API-key setup dialog as Windows.
 
 
 <p>
