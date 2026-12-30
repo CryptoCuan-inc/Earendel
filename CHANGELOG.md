@@ -8,6 +8,10 @@ versioning; per-release detail lives in the [release notes](https://github.com/C
 Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
 confirmed by the owner 2026-12-30).
 
+Linux installers (AppImage + .deb, x86_64, glibc >= 2.35) ship with this
+release alongside the Windows MSI - built locally on WSL2, attached to
+the same release by the publish step.
+
 ### Added
 
 - **Venue switch (release gate)**: per-exchange enable/disable, so a build
