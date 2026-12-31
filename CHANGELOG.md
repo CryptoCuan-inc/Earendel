@@ -3,6 +3,31 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.4] - 2027-01-01
+
+Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
+confirmed by the owner 2027-01-01).
+
+Linux installers (AppImage + .deb, x86_64, glibc >= 2.35) ship with this
+release alongside the Windows MSI - built locally on WSL2, attached to
+the same release by the publish step.
+
+### Fixed
+
+- **Auto SL/TP distance cap — negative stops on wide-ATR assets** (user
+  report 2026-12-31, live binance ZEC 3d fire): the ATR volatility tilt is
+  unbounded, so on a wide-ATR asset/timeframe the auto distance could exceed
+  the entry price itself — ZEC's 3d fill (ATR ≈ 16% of price) produced
+  `SL = −349` (undrawable, untriggerable) and TPs 2.3–2.6× off-chart, leaving
+  the position with no stop and the chart showing nothing. Every auto
+  distance is now capped at `MAX_AUTO_DIST_PCT` (half the reference price) in
+  `price_utils.atr_level_distance`, and `stop_level` refuses a non-positive
+  level outright. The documented asset table (BTC-class → micro-cap) is
+  byte-identical — the cap only binds above ≈ 8.5% ATR% at default
+  multipliers. The still-active hotkey fill path now logs its armed levels +
+  engine ATR (it was silent; the re-pointed path always logged — the missing
+  trace is what made this incident slow to diagnose).
+
 ## [0.2.3] - 2026-12-30
 
 Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
