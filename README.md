@@ -78,14 +78,16 @@ exchange + API-key setup dialog as Windows.
 - Ctrl & Numpad +/- , increases and decreases terminal text sizing. 
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing.
 - Position management - no matter where you are on the charts (SYMBOL or MARKET) your positions and triggers are actively managed for all markets.
-- Built-in update check — running installs are told when a new version is out.
-- All data stays local (SQLite + JSON state files); nothing leaves your machine except API calls to the exchanges you connect.
+- Built-in updates — running installs are told when a new version is out; menu `upd` downloads and (after your confirmation — never silently) installs it.
+- Your trading data stays local (SQLite + JSON state files) — positions, orders and exchange API keys never leave your machine except as API calls to the exchanges you connect. The app does check licence status and for updates online (salted machine fingerprint + version + licence state — see the privacy policy for the full detail); set `LIC_PHONE_HOME=0` to switch that off entirely.
 
 ## Licensing & trial
 
 The app runs on a **14-day trial** that starts automatically on first launch — no account or key file needed to evaluate it. License status is always visible (menu chrome + topbar), and command `lic` shows the full status and your machine id.
 
 To activate a license, run `lic` and paste your key (or point it at a `license.key` file). Keys are signed and bound to your machine — send us the machine id shown by `lic` and we'll issue a key for it.
+
+From 0.2.5 the app also verifies its key with the licensing server at launch and hourly: a revoked key locks trading immediately (your open positions stay protected — SL/TP auto-triggers keep firing). The check is fail-open — offline, the app runs on its local key timeline.
 
 Exit protection is never blocked: SL/TP auto-triggers keep firing in every license state, so a running position is never stranded by the licensing system itself.
 

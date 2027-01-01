@@ -3,6 +3,49 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.5] - 2027-01-01
+
+Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
+confirmed by the owner 2027-01-01).
+
+Linux installers (AppImage + .deb, x86_64, glibc >= 2.35) ship with this
+release alongside the Windows MSI - built locally on WSL2, attached to
+the same release by the publish step.
+
+### Added
+
+- **Online licence checks — revocation now reaches installed apps.**
+  The app verifies its licence with the licensing server at launch and
+  hourly while running (verdicts are ED25519-signed; the server can never
+  be impersonated by a MITM). A revoked licence locks trading IMMEDIATELY
+  — a re-activation with a new key supersedes it. Exit protection is never
+  blocked: SL/TP auto-triggers keep firing in every licence state, so a
+  running position is never stranded. The check is fail-open — if the
+  server is unreachable the app keeps running on its local licence
+  timeline, and a signed verdict stays usable offline for up to 72 hours.
+- **Updates: detect → download → confirm → install, never silent.** Menu
+  `upd` checks for a new release (licence server first, GitHub as
+  fallback), downloads the installer for your platform, and — only after
+  you confirm — installs and exits. Detection is automatic; the install
+  step always asks, because the app may be running live trading sessions.
+- **Privacy (new in this release):** the launch/hourly checks send a
+  salted machine fingerprint, app version, platform and licence state to
+  `lic.cryptocuan.com` — no trading data, no keys, licence tokens are
+  never stored server-side, telemetry is pruned after 90 days. Full
+  details: https://cryptocuan.com/privacy.html. Opt out entirely with
+  `LIC_PHONE_HOME=0` (the app then behaves exactly like 0.2.4).
+
+### Fixed
+
+- **Chart timezone restored on fresh installs** (user report: "timezone
+  awareness disappeared again"): every settings file created since the
+  first release carried a baked-in `TIMEZONE_OFFSET: 0`, which the loader
+  read as an intentional UTC pin — so auto-detection never ran and charts
+  silently reverted to raw exchange UTC. Only an explicit NON-ZERO
+  `TIMEZONE_OFFSET` now overrides detection; 0/missing/garbage falls
+  through to the system timezone. Existing installs keep their saved
+  settings; fresh installs (and the 0.2.4 stopgap) detect correctly.
+
 ## [0.2.4] - 2027-01-01
 
 Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
