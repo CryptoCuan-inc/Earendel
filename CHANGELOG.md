@@ -3,6 +3,41 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.6] - 2027-01-01
+
+Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
+confirmed by the owner 2027-01-01).
+
+Linux installers (AppImage + .deb, x86_64, glibc >= 2.35) ship with this
+release alongside the Windows MSI - built locally on WSL2, attached to
+the same release by the publish step.
+
+### Added
+
+- **Moving to a new machine? MIGRATE.** New MIGRATE button next to
+  LICENSE in the topbar: BACKUP writes your whole profile - strategy
+  state, stealth triggers and alarms, trade history, custom sounds -
+  into a single zip on a USB stick; RESTORE on the new machine applies
+  it. Machine-locked files (licence/trial store, credentials) are never
+  in a backup and are refused on restore. Your licence is re-issued
+  carrying your EXACT remaining duration over to the new machine - the
+  old machine is revoked at the same moment; send us the machine id the
+  new install shows and we do the swap.
+- **Startup order warning.** Closed the app with stealth triggers or
+  alarms armed? The next launch now stops and shows them BEFORE
+  anything loads: every saved order with the state it will be in right
+  after startup (TRIGGER when the market already moved past it), a
+  per-row delete and a DELETE ALL, plus how long you were offline.
+  Removals apply before the order monitors arm - a stale order can
+  never fire behind your back.
+- **1M timeframe** in the timeframe dropdown.
+
+### Changed
+
+- Settings and state files are written atomically: a power cut mid-save
+  can no longer leave a half-written settings/strategy file behind.
+- Topbar popups use a slightly larger caption font for readability.
+
 ## [0.2.5] - 2027-01-01
 
 Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
