@@ -78,7 +78,7 @@ exchange + API-key setup dialog as Windows.
 - Ctrl & Numpad +/- , increases and decreases terminal text sizing. 
 - Order management for Spot + Futures: market/limit orders, positions, one-touch SML / MED / LRG sizing.
 - Position management - no matter where you are on the charts (SYMBOL or MARKET) your positions and triggers are actively managed for all markets.
-- Built-in updates — running installs are told when a new version is out; menu `upd` downloads and (after your confirmation — never silently) installs it.
+- Built-in updates — the hourly online check announces new versions mid-session: an in-app modal offers one-click download + install (the app exits within seconds, installs, and relaunches itself — never silently). The unadvertised `upd` command still forces a manual check.
 - Startup order warning — left stealth triggers or alarms armed and come back days later? The next launch shows every saved order and the state it will be in right after startup, before anything loads, with one-click removal. A stale trigger can never fire behind your back.
 - Your trading data stays local (SQLite + JSON state files) — positions, orders and exchange API keys never leave your machine except as API calls to the exchanges you connect. The app does check licence status and for updates online (salted machine fingerprint + version + licence state — see the privacy policy for the full detail); set `LIC_PHONE_HOME=0` to switch that off entirely.
 

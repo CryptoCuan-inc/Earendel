@@ -3,6 +3,44 @@
 All notable changes to Earendel are documented here. Versions follow semantic
 versioning; per-release detail lives in the [release notes](https://github.com/CryptoCuan-inc/Earendel/releases).
 
+## [0.2.7] - 2027-01-02
+
+Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
+confirmed by the owner 2027-01-02).
+
+Linux installers (AppImage + .deb, x86_64, glibc >= 2.35) ship with this
+release alongside the Windows MSI - built locally on WSL2, attached to
+the same release by the publish step.
+
+### Added
+
+- **Update notices while you trade.** A new version now announces itself
+  mid-session: a modal asks "Download and install?" (the hourly online
+  check rides along with the licence check). YES, INSTALL downloads the
+  new installer and updates in one click - the app exits within seconds,
+  the installer takes over and Windows/AppImage relaunch into the new
+  version (.deb shows the final step). NOT NOW stays quiet for the rest
+  of the session; CLI mode keeps the banner announcement.
+
+### Changed
+
+- The hourly online licence check and the update check are now ONE call
+  to the licensing server (signed verdict + heartbeat + latest release
+  in a single round trip); the GitHub releases feed stays the fallback.
+  Same fail-open behaviour, less chatter - `LIC_PHONE_HOME=0` still
+  switches both off.
+- Updates no longer leave the app lingering as a background process for
+  30+ s while the installer runs - it is gone within seconds, so the
+  installer never waits on a half-dead process (and task manager stays
+  clean).
+- The "CHECK FOR UPDATES" menu section is gone - the automatic notice
+  replaces it. The unadvertised `upd` command still works in
+  credentialed sessions (and is no longer offered in guest mode).
+- Fixed a stale-interface bug after upgrades: the app always loads the
+  CURRENT version's interface now. Previously a cached copy of the old
+  interface could linger after an update, hiding new features (like the
+  update modal itself) until the cache expired.
+
 ## [0.2.6] - 2027-01-01
 
 Exchanges in this build: BINANCE + BYBIT + OKX (venue-switch gate,
